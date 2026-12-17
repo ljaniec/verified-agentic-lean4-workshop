@@ -94,7 +94,7 @@ abbrev fsmStep := fsmDecision
 
 theorem fsm_matches_bt_refinement (obs : Observation) :
     fsmStep obs = btStep obs := by
-  cases obs.cancelRequested <;> cases obs.goalReached <;>
-    cases obs.pathAvailable <;> rfl
+  rcases obs with ⟨cancel, goal, path⟩
+  cases cancel <;> cases goal <;> cases path <;> rfl
 
 end VerifiedAgenticWorkshop.Scenarios.BehaviorTreeRefinement

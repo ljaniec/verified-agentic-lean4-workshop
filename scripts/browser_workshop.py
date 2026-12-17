@@ -54,8 +54,8 @@ TASKS = (
         "abbrev fsmStep := fsmDecision\n\n"
         "theorem fsm_matches_bt_refinement (obs : Observation) :\n"
         "    fsmStep obs = btStep obs := by\n",
-        "  cases obs.cancelRequested <;> cases obs.goalReached <;>\n"
-        "    cases obs.pathAvailable <;> rfl\n",
+        "  rcases obs with ⟨cancel, goal, path⟩\n"
+        "  cases cancel <;> cases goal <;> cases path <;> rfl\n",
     ),
     Task(
         "03_TemporalTrace.lean",

@@ -29,7 +29,7 @@ case "$command_name" in
     if [[ "$#" -eq 1 && "$1" == check ]]; then
       exec python3 "$ROOT/scripts/browser_workshop.py" check
     fi
-    printf 'Use ./workshop browser; only task check remains as a slide-compatible alias.\n' >&2
+    printf 'Use ./workshop browser for exercises. The only task command is ./workshop task check.\n' >&2
     exit 2
     ;;
   help|-h|--help) usage ;;

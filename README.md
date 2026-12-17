@@ -71,4 +71,10 @@ expected behavior of all six starters. To check **your own proof**, follow the
 [offline setup](docs/offline-mode.md), [troubleshooting](docs/troubleshooting.md)
 or [contributing](CONTRIBUTING.md) for more detail.
 
+## License and credits
+
+The [MIT License](LICENSE) covers the original code and teaching materials,
+including the exercises, slides, agenda and speaker notes. Keep the copyright
+and license notice with copies or substantial portions you redistribute.
+
 Workshop materials by Łukasz Janiec. Originally presented by Mariusz Pawlus.

@@ -328,17 +328,16 @@ Only five states satisfy the premise, giving $5\times 6=30$ pairs with a safe in
 % 13
 \begin{frame}[fragile]{Task 02 \enspace Compare the two control policies}
 \filelink{02_BehaviorTreeRefinement}{Task 02} supplies the corrected finite state machine.
-Does it agree with the Behavior Tree whenever cancellation competes with an available path?
+Does it agree with the Behavior Tree for every observation, even when a path is available and the operator cancels?
 \begin{Lean}
 theorem fsm_matches_bt_refinement (obs : Observation) :
     fsmStep obs = btStep obs := by
-  cases obs.cancelRequested <;> cases obs.goalReached <;>
-    cases obs.pathAvailable <;> rfl
+  rcases obs with ⟨cancel, goal, path⟩
+  cases cancel <;> cases goal <;> cases path <;> rfl
 \end{Lean}
 \topic{Why split the cases?}
-Each of the three Boolean fields has two possible values. The proof makes all
-eight observations explicit. Here \texttt{rfl} alone also works because both
-policies unfold to the same decision logic.
+Use \texttt{rcases} to unpack the three Booleans. Splitting them gives eight distinct
+goals. Here \texttt{rfl} alone also works because both policies unfold to the same logic.
 \end{frame}
 
 % 14

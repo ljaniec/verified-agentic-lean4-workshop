@@ -8,8 +8,8 @@ any task, with or without the [slides](../../presentation/workshop-slides.pdf).
 
 1. Open a starter below. Select **Raw** on GitHub, copy the **whole file** and
    replace the editor contents. Save your previous attempt first.
-2. Scroll to the last theorem. Read the goal after the final colon and the
-   assumptions above it. The proof starts after `:= by`.
+2. Find the final `example` or `theorem`. Read the inputs and assumptions in
+   parentheses, then the claim between `:` and `:= by`.
 3. For Tasks 01–05, replace only the proof. Keep its indentation and leave the
    closing `end` line in place. Tasks 01–04 start with `skip`, which leaves an
    unsolved goal. Task 05 starts with a failing proof.
@@ -78,8 +78,9 @@ FSM drives.
 Compare the repaired `fsmDecision` with `btDecision`. The exercise calls them
 `fsmStep` and `btStep`. Prove that their decisions agree for every observation.
 
-**Hint.** Split each Boolean field with `cases`. Use `<;>` to apply the next
-tactic to every resulting goal. Finish with `rfl`.
+**Hint.** Use `rcases` to unpack `obs` into three Boolean variables. Split each
+one with `cases`. Use `<;>` to apply the next tactic to every resulting goal.
+Inspect the eight goals before finishing them with `rfl`.
 
 <details>
 <summary>Show the solution and a shorter proof</summary>

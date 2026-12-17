@@ -3,6 +3,7 @@ name = "verified-agentic-lean4-workshop"
 version = "0.2.0"
 description = "Checked browser workshop on trustworthy AI agents and Lean 4."
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.11,<3.14"
 dependencies = []
 

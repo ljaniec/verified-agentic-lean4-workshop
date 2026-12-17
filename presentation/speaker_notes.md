@@ -147,12 +147,12 @@ unchanged, so safety can depend on the input already being safe.
 If none applies, request a plan. Can we prove the corrected policy agrees
 with the tree on every observation?”
 
-**Walk through the eight possibilities.** Each Boolean field has two values.
-Splitting on all three makes the size of the model visible.
+**Show the eight possibilities.** Unpack the observation into three Booleans.
+Pause before the final `<;> rfl` to show the eight distinct goals.
 
 ```lean
-cases obs.cancelRequested <;> cases obs.goalReached <;>
-  cases obs.pathAvailable <;> rfl
+rcases obs with ⟨cancel, goal, path⟩
+cases cancel <;> cases goal <;> cases path <;> rfl
 ```
 
 **A shorter proof also works.** In this model, unfolding both definitions

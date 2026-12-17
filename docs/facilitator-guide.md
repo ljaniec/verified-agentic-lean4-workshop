@@ -8,10 +8,11 @@ session, run through the [rehearsal checklist](facilitator-rehearsal.md).
 
 ## Introduce Lean 4
 
-Allow about 15 minutes for slides 1–9. Start with a concrete failure. A robot
-has entered inactive mode, but its actuator is still enabled. Ask what a test
-of the mode alone would show. Then read the preservation theorem aloud,
-including the assumption that the initial state is safe.
+Allow about 15 minutes for slides 1–9. On slide 2, ask what the robot should
+do when a cancellation arrives while a route is available. On slide 3, switch
+to deactivation. What would a test of the mode alone miss if the actuator
+stayed enabled? Read the preservation theorem aloud, including the assumption
+that the initial state is safe.
 
 Explain what a theorem statement asks for, how tactics construct a proof and
 what Lean checks. A human or an assistant can suggest a proof. Everyone checks

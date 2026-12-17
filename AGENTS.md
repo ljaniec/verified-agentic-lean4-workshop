@@ -1,45 +1,55 @@
-# Agent Contract — Current Browser Workshop
+# Agent instructions for the Lean 4 workshop
 
-The current event is the 45-minute browser route in `course/browser/README.md`.
-`presentation/workshop-slides.pdf` and `presentation/workshop-agenda.pdf` define
-the content and timing. `presentation/speaker_notes.md` follows all 18 slides;
-its PDF is the print edition. Earlier courses remain in Git history only.
+The [participant guide](course/browser/README.md) covers six independent
+browser tasks after about 15 minutes of Lean 4 introduction. Follow the
+group's pace. The [presentation guide](presentation/README.md) links the
+slides, agenda, and printable notes.
 
-## Participant workflow
+## Helping a participant
 
-1. Read the browser task guide and the selected complete starter.
-2. Edit only the final proof after `:= by`; keep definitions and statement fixed.
-3. In Lean Web, wait for checking and inspect All Messages.
-4. For a local copy, use `playground/current/Current.lean` and run
-   `./workshop browser check playground/current/Current.lean` after each change.
-5. Stop when the exact file is accepted without errors, warnings, or bypasses.
+1. Read the guide and the entire starter for the selected task.
+2. Work only in the participant's copy. For Tasks 01–05, edit only the final
+   proof after `:= by`. Keep the definitions and theorem statement fixed.
+   Task 00 starts complete. Temporarily change the right side to `n + 1` to
+   observe rejection, then restore `n`.
+3. In Lean Web, wait for checking to finish and inspect **All Messages**.
+   Locally, use `playground/current/Current.lean`. After each edit, run
+   `./workshop browser check --task 01 playground/current/Current.lean` with
+   the selected task number. For the temporary Task 00 change, omit
+   `--task 00` so Lean can demonstrate the error. Restore the claim and
+   check again with `--task 00`.
+4. Stop when the exact file passes without errors, warnings, or bypasses.
+   Report what Lean checked and any limitations.
 
-The unfinished starters are deliberate. Do not edit shared models or regenerate
-the bundle to complete a participant task. Open `course/browser/checkpoints/`
-only when the participant requests the answer or during the scheduled walkthrough.
+The unfinished starters are deliberate. Never edit shared models, regenerate
+exports, or change a starter in place to complete an exercise. Open
+`course/browser/checkpoints/` only when the participant requests an answer
+or during the scheduled walkthrough.
 
-## Trust boundary
+## Proof integrity
 
-AI output is never a certificate. A Lean theorem is accepted only after the
-exact file compiles with the selected toolchain. Never weaken the specification.
-Never add or use `sorry`, `admit`, new axioms/constants as proof assumptions,
-`Lean.sorryAx`, `native_decide`, `implemented_by`, or another proof bypass.
-Do not modify the static guard to permit a candidate.
+AI output is never a certificate. Only report acceptance after the exact file
+compiles with the selected toolchain. A generic file check without `--task`
+does not compare the file with a workshop claim.
 
-The shared definitions under `VerifiedAgenticWorkshop/Scenarios/` are the model.
-A theorem about that model does not certify the complete physical system.
+Never weaken the specification or modify the static guard to permit a candidate.
+Never use `sorry`, `admit`, new axioms or constants as proof assumptions,
+`Lean.sorryAx`, `native_decide`, `implemented_by`, or any other proof bypass.
+A theorem about the model only establishes its stated property under its
+assumptions. It cannot certify the entire physical system.
 
-## Repository maintenance
+## Maintaining the repository
 
-An explicit request to audit, organize, or update the workshop is maintenance,
-not a participant task. Work within that scope. Preserve specifications and
-ignored participant work. Use a `codex/` branch and the requested PR workflow.
+Explicit requests to audit, organize, or update the workshop are maintenance.
+Follow [CONTRIBUTING.md](CONTRIBUTING.md), stay within the requested scope,
+and preserve the specifications and ignored participant work. Use a `codex/`
+branch and the requested pull request workflow.
 
 Run `./workshop browser check` and the relevant local checks after meaningful
 changes. `./workshop check` includes the pinned Lean build, browser checkpoints,
-Python checks, and scanner regression tests. The slide's `./workshop task check`
-is a compatibility alias for the browser bundle gate, not a branch transition.
+Python checks, and scanner regression tests. `./workshop task check` is an alias
+for the browser bundle check.
 
-All repository material is in English. GitHub Actions are intentionally disabled.
-Do not commit credentials, model weights, participant data, caches, or runtime
-artifacts. The event needs no cloud account or model installation.
+Keep all repository material in English. GitHub Actions are intentionally
+disabled. Never commit credentials, model weights, participant data, caches,
+or runtime artifacts. The workshop requires no cloud account or model setup.

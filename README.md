@@ -2,75 +2,73 @@
 
 **Trustworthy AI Agents with Lean 4**
 
-We start with a Lean 4 introduction, then work through six tasks in the browser.
-No installation or account is needed. Materials by Łukasz Janiec;
-presented by Mariusz Pawlus.
+A robot switches to *inactive*, but its actuator stays enabled. A test that checks
+only the mode passes. What would it take to show that **every** transition from
+a safe state keeps the resources safe?
 
-## Start here
+In this workshop you’ll use Lean 4 to check that claim, compare two robot
+controllers and repair a failed proof. You can work on your own or with an AI
+assistant. All six exercises run in a browser. No installation, account or API
+key is required.
 
-1. Open **[Lean Web](https://live.lean-lang.org/)**.
-2. Open **[Task 00](course/browser/starters/00_VerificationGate.lean)**.
-   On GitHub, select **Raw**, then copy the **entire file** into the Lean editor,
-   replacing its previous contents.
-3. Wait for checking to finish and inspect **All Messages**.
-   Task 00 should have no errors or warnings.
-4. Follow the **[task instructions and hints](course/browser/README.md)**.
-   For each new task, replace the editor contents with its entire starter file.
-   Save your work before moving on.
+## Try it now
 
-## The six tasks
+1. Open [Lean Web](https://live.lean-lang.org/) and [Task 00](course/browser/starters/00_VerificationGate.lean)
+   in separate tabs. On GitHub, select **Raw** and copy the whole file.
+2. Replace everything in the editor. Wait for checking to finish and open
+   **All Messages**. The first example should have no errors or warnings.
+3. Change the right side of `n + 0 = n` to `n + 1`. Read the error, then
+   restore `n` and check again. A rejected proof tells you that this attempt
+   failed. Here, substituting `n = 0` also shows why the changed claim is false.
 
-- **[00 — Verification gate](course/browser/starters/00_VerificationGate.lean):**
-  see Lean accept a proof and reject a false claim.
-- **[01 — Lifecycle resources](course/browser/starters/01_LifecycleResources.lean):**
-  prove that a repaired lifecycle step preserves safe resource use.
-- **[02 — Behavior Tree to FSM](course/browser/starters/02_BehaviorTreeRefinement.lean):**
-  prove that both decision functions agree for every modeled observation.
-- **[03 — Temporal traces](course/browser/starters/03_TemporalTrace.lean):**
-  prove the monitor's diagnostic for a stale update.
-- **[04 — Uncertainty contract](course/browser/starters/04_Uncertainty.lean):**
-  check how an uncertainty interval changes a planning decision.
-- **[05 — Propose, reject, repair](course/browser/starters/05_AgentRepair.lean):**
-  repair a rejected proof using Lean's diagnostic.
+**[Continue with the task guide](course/browser/README.md)** for instructions,
+hints and solutions. Each file stands alone. Save your work before replacing it
+with the next starter.
 
-Each task is independent, so you can move on with the group even if a previous
-proof is unfinished. Tasks 01–04 deliberately start with an unsolved goal
-(`skip`); Task 05 starts with a wrong proof (`rfl`).
+## Exercises
 
-For Tasks 01–05, edit only the final proof after `:= by`. Keep the definitions
-and theorem statement unchanged. A task is complete when Lean accepts the
-entire file without errors, warnings, or proof bypasses such as `sorry`,
-`admit`, invented assumptions, or `native_decide`.
+| Starter | What you check |
+| --- | --- |
+| [00 · Verification gate](course/browser/starters/00_VerificationGate.lean) | How Lean responds when a claim changes |
+| [01 · Lifecycle resources](course/browser/starters/01_LifecycleResources.lean) | A repaired transition preserves the resource invariant from every safe state |
+| [02 · Behavior Tree to finite state machine](course/browser/starters/02_BehaviorTreeRefinement.lean) | Both policies make the same decision for all eight observations |
+| [03 · Temporal traces](course/browser/starters/03_TemporalTrace.lean) | A repeated order update triggers the expected diagnostic |
+| [04 · Uncertainty](course/browser/starters/04_Uncertainty.lean) | A point estimate and an interval lead to different planning decisions |
+| [05 · Proof repair](course/browser/starters/05_AgentRepair.lean) | Lean rejects the proposed proof of a safe deactivation, then accepts the repair |
 
-You or an AI assistant may propose a proof; **Lean checks it**. These proofs
-establish properties of the explicit models and assumptions. Tasks 03 and 04
-check concrete examples. They do not certify an entire robot or protocol.
+For Tasks 01–05 change **only the final proof** after `:= by`. The `skip` in
+Tasks 01–04 leaves a goal open. Task 05 starts with a deliberately incorrect
+`rfl`. Keep the model and claim intact. A solution must pass the whole file
+without errors, warnings, proof holes or added assumptions.
 
-## Workshop materials
+The proofs concern small [Lean models](VerifiedAgenticWorkshop/Scenarios/).
+Tasks 03 and 04 check specific examples. Engineers still need to establish how
+the models relate to real hardware, protocols and sensor data.
 
-- [Presentation PDF](presentation/workshop-slides.pdf)
-- [Speaker notes — printable PDF](presentation/speaker_notes.pdf)
-  · [editable source](presentation/speaker_notes.md)
-- [Completed proofs](course/browser/checkpoints/) — open when the presenter
-  shows the solution or when you want to check your answer.
-- [Offline setup](docs/offline-mode.md) and
-  [troubleshooting](docs/troubleshooting.md)
+## Teach the workshop
 
-## Optional: check locally
+Use the [slides](presentation/workshop-slides.pdf) for a short Lean introduction
+and let the group work through the tasks at its own pace. The
+[facilitator guide](docs/facilitator-guide.md) includes rehearsal and fallback
+instructions. Print the [one-page agenda](presentation/workshop-agenda.pdf)
+or the [full speaker notes](presentation/speaker_notes.pdf).
 
-With Lean installed through `elan` and Python 3.11 or newer:
+## Run locally
+
+With Git, Bash, Python 3.11+ and [elan](https://github.com/leanprover/elan)
+installed, run these commands from a terminal.
 
 ```bash
 git clone https://github.com/ljaniec/verified-agentic-lean4-workshop.git
 cd verified-agentic-lean4-workshop
+elan toolchain install leanprover/lean4:v4.28.0
 ./workshop browser check
 ```
 
-This checks all six completed files and the expected starter failures using
-the pinned Lean 4.28.0. Success ends with `BROWSER_WORKSHOP_OK`.
-The Lean toolchain must be installed in advance for offline use.
+Look for `BROWSER_WORKSHOP_OK`. This checks the six completed files and the
+expected behavior of all six starters. To check **your own proof**, follow the
+[local exercise instructions](playground/README.md). See
+[offline setup](docs/offline-mode.md), [troubleshooting](docs/troubleshooting.md)
+or [contributing](CONTRIBUTING.md) for more detail.
 
-To check your own saved file, run `./workshop browser check PATH/TO/FILE.lean`.
-Use `./workshop help` for available commands. Repository contributors can use
-`./workshop check` for the full local checks; see
-[CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
+Workshop materials by Łukasz Janiec. Originally presented by Mariusz Pawlus.

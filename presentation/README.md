@@ -1,22 +1,49 @@
-# Current presentation and print pack
+# Present the workshop
 
-Use only these current event files:
+Use the [18-slide deck](workshop-slides.pdf) alongside the
+[browser exercises](../course/browser/README.md). Slides 1–9 introduce Lean 4
+in about 15 minutes. Start Task 00 on slides 10–11, then move through Tasks
+01–05 at the group's pace. Slides 17–18 close with discussion.
 
-- [Workshop slides](workshop-slides.pdf) — 18 slides; repaired setup QR and
-  Task 00 feedback arrow routed outside the diagram.
-- [Agenda and task talk hints](workshop-agenda.pdf) — supplied topic reference;
-  use the speaker notes for the updated delivery flow.
-- **[Print speaker notes](speaker_notes.pdf)** — five A4 pages, matching all
-  18 slides: about 15 minutes of Lean introduction, then tasks without fixed timings.
-- [Editable speaker notes](speaker_notes.md).
+| Material | Ready to use | Editable source |
+| --- | --- | --- |
+| Slides with links to all six starters | [Project the PDF](workshop-slides.pdf) | [Beamer source](workshop-slides.tex) |
+| One-page cue sheet | [Print on A4](workshop-agenda.pdf) | [Agenda](workshop-agenda.md) |
+| Five pages of speaker notes and proofs | [Print on A4](speaker_notes.pdf) | [Speaker notes](speaker_notes.md) |
 
-Materials by Łukasz Janiec; presented by Mariusz Pawlus. Introduce Lean on
-slides 1–9, then begin Task 00 on slides 10–11 and continue at the group's pace.
+The [standalone QR code](assets/lean-web-qr.svg) and the code on slide 10
+open [Lean Web](https://live.lean-lang.org/). The closing slide links to
+[the workshop repository](https://github.com/ljaniec/verified-agentic-lean4-workshop).
+See the [rehearsal checklist](../docs/facilitator-rehearsal.md) before presenting.
 
-The latest slides preserve all supplied teaching text. The original QR
-placeholder was visually replaced on slide 10. On slide 11, only the feedback
-arrow geometry and label position changed. The earlier original PDF and
-unrelated ten-slide LaTeX draft were removed from `main`; Git history retains them.
+## Rebuild the PDFs
 
-The [standalone QR](assets/lean-web-qr.svg) opens `https://live.lean-lang.org/`.
-The [browser task guide](../course/browser/README.md) is the participant handout.
+Run the following from the repository root. Participants can use the PDFs
+above without any of these tools.
+
+For the slides, install XeLaTeX, `latexmk`, Beamer, TikZ, `qrcode`, `fancyvrb`,
+`booktabs`, Latin Modern and DejaVu Sans Mono. On Debian or Ubuntu these are
+available through `latexmk`, `texlive-xetex`, `texlive-latex-extra`,
+`texlive-pictures`, `lmodern` and `fonts-dejavu-core`.
+
+```bash
+mkdir -p build/slides
+latexmk -xelatex -halt-on-error -outdir=build/slides presentation/workshop-slides.tex
+cp build/slides/workshop-slides.pdf presentation/workshop-slides.pdf
+```
+
+For both handouts, install `uv` and the DejaVu Sans, Sans Bold and Sans Mono
+TrueType fonts. The [renderer](render_handouts.py) pins ReportLab in its
+script metadata. Set `DEJAVU_FONT_DIR` if the fonts are outside
+`/usr/share/fonts/truetype/dejavu`.
+
+```bash
+uv run --script presentation/render_handouts.py
+```
+
+The renderer accepts headings, paragraphs, bold text, inline code and fenced
+code blocks. Use `<!-- pagebreak -->` between pages. Review the rendered pages
+and try the links after editing. Keep the sources and rebuilt PDFs in the same
+change.
+
+Materials by Łukasz Janiec. Originally presented by Mariusz Pawlus.

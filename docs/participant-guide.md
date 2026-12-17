@@ -1,15 +1,13 @@
 # Participant guide
 
-Open the **[browser task guide](../course/browser/README.md)** and
-**[Lean Web](https://live.lean-lang.org/)**. Paste each complete Raw starter,
-change only its final proof, and inspect All Messages after checking finishes.
-No installation, account, API key, or model is required.
+Start with the [six exercises](../course/browser/README.md) and open
+[Lean Web](https://live.lean-lang.org/) in another tab. The first exercise
+already works. It shows what a successful check looks like and how to read
+an error. Each subsequent task asks you to complete or repair a proof.
 
-The [README](../README.md) gives the six-task timetable. The
-[presentation](../presentation/workshop-slides.pdf) and
-[agenda](../presentation/workshop-agenda.pdf) define the event.
+You can work at your own pace. Save your attempt before starting a new file.
+Tasks 01–05 include guidance and a solution you can reveal when ready.
 
-If you fall behind, save your text and paste the next self-contained starter.
-Use the completed checkpoint only when you request the answer or the presenter
-reaches the scheduled walkthrough. See [offline mode](offline-mode.md) if the
-browser service is unavailable.
+- [Workshop slides](../presentation/workshop-slides.pdf)
+- [Local exercises](../playground/README.md)
+- [Troubleshooting](troubleshooting.md)

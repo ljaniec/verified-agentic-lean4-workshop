@@ -1,160 +1,136 @@
-# From Hallucination to Proof — Speaker Notes
+# From Hallucination to Proof | Speaker notes
 
-**Current 18-slide deck · 14 November 2026 · Presented by Mariusz Pawlus**
+**Materials by Łukasz Janiec · Originally presented by Mariusz Pawlus**
 
-Use with `workshop-slides.pdf`; print `speaker_notes.pdf` on A4 at actual size.
-These notes follow all 18 slides and replace the supplied agenda's timing plan.
+Allow about **15 minutes for the Lean 4 introduction** on slides 1-9. Then work
+through the six tasks at the group's pace. Each task has a fresh starter, so
+everyone can rejoin the group at any point.
 
-**Delivery flow:** spend about **15 minutes introducing Lean 4** on slides 1–9,
-then work through Tasks 00–05 with the group. Slides 10–11 together are Task 00;
-slides 17–18 close the session. There are **no fixed task timings or deadlines**.
-Adjust the pace to participants' progress and use the recovery options below.
+## Slide 1 · From Hallucination to Proof
 
-## Slide 1 — From Hallucination to Proof
+“An AI assistant suggests a change to the software that controls a robot.
+What would persuade you to accept it? Today we'll ask Lean to check a precise
+claim about that change.”
 
-“Today we will connect a fast, fallible proposer to an independent checker.
-An AI assistant can suggest code, requirements, and proofs. Our question is:
-what evidence lets us accept the result? We will use small robotics examples
-and Lean 4 to make that acceptance boundary visible.”
+**Ask the group** what evidence they already use in code review. Keep one
+example in mind for the closing discussion.
 
-**Transition:** “Why does this matter when AI changes software?”
+## Slide 2 · Why this matters
 
-## Slide 2 — Why this matters now
+“Suppose the operator cancels a mission while a route is still available.
+A refactor changes the order of two checks. Suddenly the robot chooses to
+drive. Both branches look reasonable when you read them in isolation.”
 
-“Agents can already generate and refactor substantial software. In robotics,
-software decisions can become physical actions. Plausible code and passing
-examples are useful, but they do not establish that a property holds in every
-modeled execution. The agent is allowed to be wrong; the verification boundary
-must not pretend that it succeeded.”
+**Ask** which condition should take priority. Save the answer for Task 02.
 
-**Point to:** proposer → software → physical system. **Transition:** “Testing
-and proving give us different kinds of evidence.”
+## Slide 3 · Tests and theorems
 
-## Slide 3 — Testing and verification answer different questions
+“A test can expose a bad transition. A proof can show that every transition
+starting from a safe state ends in a safe state, within our model.”
 
-“A test checks executions we choose to run. It is excellent for finding a
-counterexample. A theorem covers every value admitted by its formal model,
-under stated assumptions. Here the assumption says the starting state is safe;
-the conclusion says the next state is safe. We need both concrete executions
-and explicit contracts.”
+**Point out the premise** `h : Safe s` and the conclusion `Safe (step s e)`.
+Ask what the theorem promises if the starting state is already unsafe.
+The premise fails, so this theorem gives no guarantee for that input.
 
-**Avoid:** claiming that every execution of the real robot has been covered.
-**Transition:** “What makes Lean a checker of that contract?”
+## Slide 4 · How Lean checks a proof
 
-## Slide 4 — Lean 4 in one slide
+“Lean is a programming language and a proof assistant. A proposition is a
+type. A proof is a term of that type. Tactics help us construct the term,
+and Lean's kernel checks it.”
 
-“A theorem is a proposition represented as a type. A proof is a term of that
-type. Tactics help construct the term; the kernel checks it. Mathlib supplies
-reusable mathematics, though today's paste-ready tasks need only Lean's standard
-library. An accepted proof establishes the exact statement, not an AI's explanation.”
+**Read one example aloud.** In `example (n : Nat) : n + 0 = n := by`, the
+variable ranges over natural numbers. The claim follows the second colon.
+The proof starts after `by`. Lean can reduce `n + 0` to `n`, so `rfl` works.
 
-**Avoid:** a tactic catalog or type-theory detour. **Transition:** “There are
-still engineering decisions outside the proof.”
+## Slide 5 · System, model and requirement
 
-## Slide 5 — The three layers of correctness
+“A state field records whether an actuator is enabled. How would we know
+that field matches the hardware? Even if it does, have we asked for the right
+property?”
 
-“Separate the real system, the model we chose, and the requirement we expressed
-as a formal claim. Lean checks whether the proof establishes that claim from
-those definitions and assumptions. Engineers still have to justify that the
-model and requirement are right. A correct proof of the wrong theorem is still
-the wrong engineering result.”
-
-**Transition:** “The lifecycle example makes this concrete.”
+**Ask** what else must change when a node becomes inactive.
 
 <!-- pagebreak -->
 
-# Introduction and task setup — slides 6–10
+# Introducing the examples | Slides 6-10
 
-## Slide 6 — Running example: lifecycle resources
+## Slide 6 · Lifecycle resources
 
-“Changing the lifecycle enum is not enough. The application also owns sensor,
-log, and actuator resources. Open resources require active mode, and active mode
-requires the sensor and log. A faulty deactivation can change the mode while
-retaining resources. A test that checks only the mode misses the broken invariant.”
+“The application tracks the lifecycle mode, an open sensor, a log file and
+an actuator. Deactivation changes the mode to inactive. Which of those
+resources could still be in use?”
 
-**Point to:** the inactive state with retained handles. **Transition:** “A
-refactor can introduce a different kind of bug: a changed priority.”
+**Trace the faulty transition.** Start with all three flags true. The mode
+changes and the flags stay true. A test of the mode alone would pass.
+Our invariant requires active mode for any open handle or enabled actuator.
+Active mode also requires both handles to be open.
 
-## Slide 7 — Refactoring behavior, not syntax
+## Slide 7 · Refactoring a decision
 
-“The reference Behavior Tree checks cancellation before success or an available
-path. A handwritten FSM checks path availability too early. When cancellation
-and a path are both present, the BT stops but the buggy FSM drives. Our contract
-will be equality of the observable decision for every modeled observation.”
+“Here is the cancellation example again. The behavior tree tries its branches
+in order. The first matching condition determines the action. The buggy
+finite-state machine checks for a path too early.”
 
-**Avoid:** full asynchronous Behavior Tree semantics. **Transition:** “Every
-proposer will face the same acceptance gate.”
+**Invite a prediction.** Set cancellation and path availability to true and
+goal reached to false. The tree stops and cancels. The buggy policy drives.
+Our comparison concerns the action chosen on a single tick.
 
-## Slide 8 — AI-assisted verification: one gate for every proposer
+## Slide 8 · Checking an AI suggestion
 
-“A human, Gemini, Codex, Claude, or a local model may propose a candidate.
-Lean either accepts that exact proof or returns a diagnostic for repair.
-The model is outside the proof authority. In the repository, agent instructions
-keep the definitions and theorem fixed and prohibit proof bypasses.”
+“An assistant can propose a proof. We can also write it ourselves. Whichever
+we choose, keep the same model and requirement, run Lean and read what it says.”
 
-**Clarify:** for this browser workshop, use Lean Web's **All Messages**.
-The offline command is `./workshop browser check`; the slide's
-`./workshop task check` is an alias for that bundle check.
+**Show the feedback loop.** In Lean Web, wait for checking to finish and open
+**All Messages**. An error can help us repair the proof. A failed attempt alone
+does not establish that the claim is false.
 
-**Transition:** “Before trying it, let us be precise about the limits.”
+## Slide 9 · Where the evidence ends
 
-## Slide 9 — What we are not claiming
+“Which parts of a robot have we left out? Our model has no network delays,
+hardware faults or concurrent behavior tree nodes. The trace monitor checks
+a small teaching policy. In the planning example we supply an uncertainty
+interval, and the sensor still needs its own validation.”
 
-“Lifecycle preservation is about our resource model, not the whole ROS 2 runtime
-or physical shutdown. BT refinement is about simplified decisions, not arbitrary
-concurrent trees. The trace monitor is a teaching profile, not VDA 5050
-certification. The uncertainty contract is relative to the supplied set;
-justifying that the set contains the real obstacle is a separate obligation.”
+Ask for one assumption the group would investigate before deployment.
 
-**Transition:** “Now we will check the actual examples.”
+## Slide 10 · Open Lean Web and start Task 00
 
-## Slide 10 — Workshop setup: use Lean in the browser
+**Switch to the browser.** Open `https://live.lean-lang.org/` and show
+Task 00 in the repository README. Select **Raw** on GitHub and copy the
+entire file. Replace all the text in the editor. Keep **All Messages** visible.
 
-**Begin the tasks after the roughly 15-minute introduction.** Help the group
-open the editor and load Task 00 before demonstrating the checker.
-
-“We are using Lean in the browser so nobody spends workshop time installing a
-toolchain. Open `https://live.lean-lang.org/`, paste the entire self-contained
-task, and edit only the final proof after `:= by`. Read the exact diagnostic.
-Accept the candidate only after checking has finished with no errors or warnings.”
-
-**Show:** the QR, the published README, Task 00's **Raw** file, and the editor.
-Replace the previous editor contents each time. Keep **All Messages** expanded.
-The files need only `import Std`; no account, API key, or model setup is needed.
-
-**Transition:** “The proposer offers a candidate. The checker decides.”
+“Each starter includes the definitions it needs. Save your work before you
+replace it with the next file. For Tasks 01-05, change only the final proof
+after `:= by`.”
 
 <!-- pagebreak -->
 
-# Hands-on work — slides 11–13
+# Hands-on proofs | Slides 11-13
 
-## Slide 11 — Task 00: the verification gate
+## Slide 11 · Task 00 · Check a proof
 
-“The model, developer, and local agent are all proposers. None certifies its
-own result. The exact Lean checker is the acceptance boundary.”
+**Demonstrate acceptance.** Wait for the whole file to pass. Point to
+`n + 0 = n` and the proof `rfl`. Both sides reduce to the same term.
 
-**Show:** Task 00 accepts `n + 0 = n` with `rfl`. Temporarily change the right
-side to `n + 1`, observe rejection, and restore it. Point to the candidate arrow
-and the outside feedback arrow. No `sorry`, `admit`, invented assumptions, or
-‘looks correct’ verdict. The following tasks keep their statements fixed.
+**Demonstrate rejection.** For this experiment only, change the right side
+to `n + 1`. Read Lean's diagnostic. Ask for a counterexample to the new claim.
+At `n = 0` it says `0 = 1`. Restore the original statement and check it again.
 
-**Move on when:** participants have seen both acceptance and rejection.
-**Transition:** “Now we will see why changing one state enum is not enough
-to make a robotics transition safe.”
+“In the next tasks, the definitions and the statement stay fixed. Replace
+the unfinished proof and check the whole file for errors and warnings.
+Don't leave a proof hole or add an assumption to make a goal disappear.”
 
-## Slide 12 — Task 01: resource-aware lifecycle invariants
+## Slide 12 · Task 01 · Preserve the resource invariant
 
-“The bug is not that the mode failed to change. The mode changes correctly,
-but the sensor and log handles remain open in an inactive state.”
+**Compare the transitions.** In the faulty version, deactivation leaves the
+sensor and log open and the actuator enabled when starting from `activeState`.
+The repair sets all three flags to false. The Lean starter already contains
+the corrected `step`. Ask the group to prove that it preserves `Safe`.
 
-**Show:** the buggy Python line, then the repaired line that sets all resource
-flags to `False`. In the Lean snippet, the repaired `step` is already supplied.
-Participants prove that it preserves `Safe`, assuming the starting state is safe.
-Four modes, eight Boolean flag combinations, and six events give **192 modeled
-state/event combinations**; the safety assumption rules out unsafe inputs.
-
-**When showing the solution, say one sentence:** “The case splits enumerate
-the finite model; simplification closes the resulting goals.”
+“Four modes, eight flag combinations and six events give 192 possible pairs
+of states and events. Each of the three nonactive modes allows only one safe
+flag combination. Active mode allows two, since the actuator can be on or off.
+That gives five safe states and 30 pairs that meet the premise.”
 
 ```lean
 rcases s with ⟨m, sensor, log, act⟩
@@ -162,72 +138,67 @@ cases m <;> cases sensor <;> cases log <;> cases act <;> cases e <;>
   simp [Safe, step, initial, activeState] at h ⊢
 ```
 
-**Transition:** “The next problem is a behavior-changing refactor.”
-If a proof is unfinished, have the participant save it before opening the next
-starter. Each task is independent.
+**Ask** why the proof uses the hypothesis `h`. Some events leave the state
+unchanged, so safety can depend on the input already being safe.
 
-## Slide 13 — Task 02: Behavior Tree to FSM refinement
+## Slide 13 · Task 02 · Compare the two policies
 
-“This is a priority regression. The reference checks cancellation before path
-availability; the buggy FSM reverses that order.” Use `cancelRequested = true`,
-`goalReached = false`, `pathAvailable = true`: the BT stops; the buggy FSM drives.
+“Cancellation comes first, then success, then driving if a path is available.
+If none applies, request a plan. Can we prove the corrected policy agrees
+with the tree on every observation?”
 
-**Claim:** the supplied corrected FSM and reference BT return the same observable
-decision for all **eight** Boolean observations. Participants prove this equality.
+**Show the eight possibilities.** Unpack the observation into three Booleans.
+Pause before the final `<;> rfl` to show the eight distinct goals.
 
 ```lean
-cases obs.cancelRequested <;> cases obs.goalReached <;>
-  cases obs.pathAvailable <;> rfl
+rcases obs with ⟨cancel, goal, path⟩
+cases cancel <;> cases goal <;> cases path <;> rfl
 ```
 
-Say “three Boolean case splits, then reflexivity”; do not narrate all eight cases.
-**Transition:** “Well-typed decisions can still form an invalid sequence.”
-If the group needs help, show the three case splits and explain why they cover
-every modeled observation before moving on.
+**A shorter proof also works.** In this model, unfolding both definitions
+gives the same decision logic. Lean can check the equality with `rfl` alone.
 
 <!-- pagebreak -->
 
-# Demonstrations and repair — slides 14–16
+# Traces, uncertainty and repair | Slides 14-16
 
-## Slide 14 — Task 03: beyond schema validation — temporal traces
+## Slide 14 · Task 03 · Detect a stale update
 
-“A schema validates one message. A temporal monitor validates how messages
-evolve over time. Both update-zero messages are individually well formed,
-but the second one is stale.”
+“Imagine receiving two order messages. Both carry order ID 7 and update ID 0.
+What can you tell from the second message in isolation?”
 
-**Show:** `Order(7,0)` followed by `Order(7,0)`. The exact result is
-`.error .orderUpdateNotIncreasing`. Replace the final `skip` with `decide` and
-show **No messages**. This proves the diagnostic for this concrete trace.
+**Trace the monitor.** The first message starts order 7 at update 0.
+For another update to this order, our monitor requires a strictly larger ID.
+The second message repeats 0. Ask the group to predict which error the
+monitor returns before they try the proof.
 
-**Boundary:** a teaching profile, not full VDA 5050 certification.
-**Transition:** “Next we move from temporal to geometric uncertainty.”
+Replace the final `skip` with `decide`. Lean checks the computation and proves
+that the result is `.error .orderUpdateNotIncreasing`. The theorem establishes
+the exact diagnostic for this pair of messages. Full VDA 5050 conformance
+would require many more rules.
 
-## Slide 15 — Task 04: point estimates versus uncertainty sets
+## Slide 15 · Task 04 · Compare a point and an interval
 
-“The point estimate at ten is outside the path, so the weak planner accepts.
-The uncertainty interval overlaps the path between six and eight, so the
-set-aware planner falls back.”
+**Start with the number line.** The path covers `[0, 8]`. An obstacle estimate
+of 10 falls outside the path. Ask what the planner should do if the obstacle
+might be anywhere in `[6, 10]`.
 
-**Show the picture first:** path `[0,8]`; point estimate `10`; obstacle interval
-`[6,10]`. Then show the theorem and use `decide` to check both concrete decisions.
-Do not describe this example as a universal planner-safety theorem.
+“The overlap runs from 6 to 8. The point estimate leads to acceptance. The
+interval leads to fallback. The theorem asks us to prove both decisions
+together.”
 
-**Critical limit:** “Lean proves the decision relative to the supplied uncertainty
-set. It does not prove that perception actually enclosed the real obstacle.”
+Use `decide` for the concrete example. Ask what evidence would justify the
+interval itself. The proof says nothing about how often the sensor places
+the real obstacle inside the interval.
 
-**Transition:** “Finally, we will give Lean a bad proposal and repair it using
-the real diagnostic.”
+## Slide 16 · Task 05 · Repair a rejected proposal
 
-## Slide 16 — Task 05: proposal, rejection, and repair
+**Show the rejection first.** Paste the entire starter. Read the actual
+diagnostic for `rfl`. Lean expects a relation such as equality for this tactic.
+Here the goal is the safety property `Safe (step activeState .deactivate)`.
 
-“The first candidate is intentionally wrong. Rejection is the feature we want
-to expose.” Paste the Task 05 starter with `rfl` and read the actual error:
-**Expected the goal to be a binary relation.** The goal is `Safe (...)`,
-so reflexivity does not prove it.
-
-Give the diagnostic to an assistant, or propose the repair yourself. Keep the
-statement and definitions fixed; replace only the final proof with `decide`.
-Wait for **No goals** and **No messages** before calling the file accepted.
+“Which tactic did we just use to check a concrete, decidable claim? Try it
+here, keeping the statement exactly as it is.”
 
 ```lean
 theorem deactivation_from_active_is_safe :
@@ -235,63 +206,63 @@ theorem deactivation_from_active_is_safe :
   decide
 ```
 
-**Emphasize:** any human or model uses the same gate. If the model is slow or
-unavailable, use this deterministic sequence immediately.
+**Check the repair.** Replace only `rfl` with `decide` and let Lean finish.
+Look for errors or warnings in **All Messages**. This proves safety for one
+deactivation from the chosen active state. Ask how that differs from Task 01.
 
-**Transition:** “The value is a fast proposer connected to a verifier that can
-say no.”
+An assistant can suggest the same repair if given the starter and diagnostic.
+The group can complete the exercise without an AI service.
 
 <!-- pagebreak -->
 
-# Close and recovery — slides 17–18
+# Closing discussion and backup plan | Slides 17-18
 
-## Slide 17 — What the workshop establishes — and what it does not
+## Slide 17 · What did we establish?
 
-“We verified explicit properties of explicit models. Lean gives a strong answer
-to: does this theorem follow from these definitions and assumptions? Engineers
-still have to justify that the model matches the system and that the theorem
-expresses the right requirement. AI is the high-velocity proposer; Lean is the
-strict verifier.”
+“Which proofs covered a whole class of inputs? Which answered a question
+about one concrete example?”
 
-Lifecycle and BT tasks prove universal claims inside their finite models.
-The trace and uncertainty tasks prove the concrete examples displayed.
-Sensor coverage, scheduling, networking, and physical-system fidelity remain
-engineering obligations. Do not expand the demonstrated claims during wrap-up.
+**Return to the opening question.** Task 01 covers every modeled event
+from a safe state. Task 02 compares all eight observations. Tasks 03 and 04
+establish results for a particular trace and particular planner inputs.
+Task 05 checks a single transition.
 
-**Final sentence:** “A formally checked answer to the wrong question is still
-the wrong engineering result.”
+“A reviewer still needs to ask whether the model matches the system, whether
+the requirement captures the risk and whether the production code implements
+the model. Which part would you check first on your own project?”
 
-## Slide 18 — Thank you
+## Slide 18 · Questions and resources
 
-“Thank you. We can take questions after the practical sequence.”
-Point to `machinekind.ai/links/` if participants want the community links.
+“Thank you. The repository has all six tasks, hints and complete proofs.
+You can repeat any exercise on its own. What would you like to try next?”
 
-## Adjusting the pace
+**Workshop materials**
+`https://github.com/ljaniec/verified-agentic-lean4-workshop`
 
-Follow the group's progress rather than fixed task deadlines. If less time
-remains than expected, show the checked result, state its boundary, and move
-to the next task. Simplify in this order:
+**Community links**
+`https://machinekind.ai/links/`
 
-1. Do not explain the internals of `rcases`, `cases`, `simp`, `rfl`, or `decide`.
-2. Show Tasks 03 and 04 as presenter demonstrations.
-3. State Task 02's eight-case result instead of waiting for everyone.
+## When the group needs a different pace
 
-## Presenter fallback
+**If someone falls behind**, ask them to save their proof and open the next
+starter. Each task stands alone.
 
-**Browser unavailable:** project the local files and run `./workshop browser check`.
-The pinned Lean toolchain must already be installed; no project packages or
-credentials are needed for the browser bundle. For a copied edited file, run
-`./workshop browser check playground/current/Current.lean`.
+**If time is short**, demonstrate Tasks 03 and 04. Ask the group to predict the
+outcome before showing each proof. Leave space to discuss what remains unproved.
 
-**Participant falls behind:** save their text and paste the next complete starter.
-The tasks are independent. Do not wait for a stretch proof or download models.
+## If the connection fails
 
-**Model unavailable:** show Task 05's known `rfl` rejection and `decide` repair.
-The checker result, not the identity of the proposer, is the point.
+**Prepare in advance.** Keep the repository, slides and a working Lean toolchain
+on the presenter laptop. Run the following from the repository root to check
+the completed proofs and the expected starter failures.
 
-## Last check before speaking
+```bash
+./workshop browser check
+```
 
-- Open the current slides, these notes, and the published browser task guide.
-- Use the repaired QR on slide 10 and the outside feedback arrow on slide 11.
-- Keep Lean Web's All Messages panel open and wait for checking to finish.
-- Allow about 15 minutes for the Lean introduction, then guide the tasks at the group's pace without fixed task timings.
+**For a saved Task 05 attempt**, use the matching task number and the path to
+the saved file. Project the diagnostic, repair the proof and run the check again.
+
+```bash
+./workshop browser check --task 05 playground/current/Current.lean
+```

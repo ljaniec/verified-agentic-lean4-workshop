@@ -1,195 +1,177 @@
-# Browser workshop — participant task guide
+# Six Lean 4 exercises
 
-After the Lean 4 introduction, follow the presenter through these six tasks.
-Keep the [presentation](../../presentation/workshop-slides.pdf) available for
-reference. No installation is needed during the session.
+Open [Lean Web](https://live.lean-lang.org/) in one tab and keep this guide in
+another. Each exercise includes all the definitions it needs. You can start at
+any task, with or without the [slides](../../presentation/workshop-slides.pdf).
 
-## One workflow for every task
+## How to work through a task
 
-1. Open [Lean Web](https://live.lean-lang.org/).
-2. Open the linked `.lean` starter, select **Raw** on GitHub, and copy the entire
-   file. Replace the previous editor contents; do not append to an earlier task.
-3. Read the final theorem. Change only its proof after `:= by`, replacing `skip`
-   or the deliberately bad `rfl`. Leave the definitions and statement unchanged.
-4. Wait for checking to finish and read **All Messages**. Accept the file only
-   when there are no errors or warnings and no proof bypasses. A quiet cursor
-   position or an AI message is not evidence that the entire file passed.
-5. Save a copy of your work before pasting the next task.
+1. Open a starter below. Select **Raw** on GitHub, copy the **whole file** and
+   replace the editor contents. Save your previous attempt first.
+2. Find the final `example` or `theorem`. Read the inputs and assumptions in
+   parentheses, then the claim between `:` and `:= by`.
+3. For Tasks 01–05, replace only the proof. Keep its indentation and leave the
+   closing `end` line in place. Tasks 01–04 start with `skip`, which leaves an
+   unsolved goal. Task 05 starts with a failing proof.
+4. Wait for checking to finish. Inspect **All Messages** for the whole file.
+   The goal view only describes the cursor position. Your solution should have
+   no errors or warnings. Do not use `sorry`, `admit`, new assumptions,
+   `native_decide` or other ways to bypass the proof.
 
-The definitions are included in each file, with only `import Std` required.
-There are no imports from this repository, Mathlib, or Lean Copilot. The local
-rehearsal uses Lean 4.28.0; the hosted editor's version is shown in its selector
-and may differ. Always check your exact text in the selected editor.
+If you get stuck, expand the solution under that task. For local checks we use
+Lean 4.28.0. The browser may offer a different version. If you see an unexpected
+error, try the [troubleshooting guide](../../docs/troubleshooting.md).
 
-`skip` is an intentional unfinished proof: Lean must report an unsolved goal.
-Do not silence it with `sorry`, `admit`, invented assumptions, or an unchecked
-computation mechanism. If you fall behind, save your work and paste the next
-starter; it has no dependency on your earlier proof.
+## Task 00 · See what Lean checks
 
-## Task 00 — the verification gate
+[Open Task 00](starters/00_VerificationGate.lean)
 
-**[Open starter](starters/00_VerificationGate.lean)**
+This is the only starter that already passes. For a natural number `n`, Lean
+reduces `n + 0` to `n`. The tactic `rfl` closes the goal because both sides
+reduce to the same term.
 
-Paste the file and see Lean accept `n + 0 = n` using `rfl`. Change the right side
-to `n + 1` temporarily and observe rejection, then restore it. This setup task
-is the only exercise that starts with a complete proof.
+Change the right side to `n + 1` and read the diagnostic. Can you give a value
+of `n` that disproves the changed statement? Try zero. Restore the original
+statement and check that the error disappears.
 
-Takeaway: a proposer supplies a candidate; the checker accepts or rejects the
-exact claim and proof. The remaining tasks keep their statements fixed.
+A failed proof attempt alone tells you nothing conclusive about the truth of
+the statement. Task 05 will give you a true claim with a failing proof.
 
-## Task 01 — lifecycle resources
+## Task 01 · Keep resources safe
 
-**[Open starter](starters/01_LifecycleResources.lean)**
+[Open Task 01](starters/01_LifecycleResources.lean)
 
-The lifecycle mode changes, but stale resources can remain open. The slide's
-Python example repairs the deactivation branch from:
+Read the `.active, .deactivate` branch in `buggyStep`. It changes the mode to
+inactive while retaining the sensor, log and actuator flags. Which parts of
+`Safe` does that violate when starting from `activeState`?
 
-```python
-return State(Mode.INACTIVE, state.sensor_open, state.log_open, False)
-```
+The corrected `step` clears the flags. Your goal is to prove that for **any**
+state `s` and event `e`, the assumption `h : Safe s` implies `Safe (step s e)`.
 
-to:
-
-```python
-return State(Mode.INACTIVE, False, False, False)
-```
-
-Read `Safe` and the corrected `step` in the Lean file. Any open resource
-requires active mode; active mode also requires sensor and log resources.
-Prove that `step` preserves `Safe` whenever the input satisfies `Safe`.
-
-Hint: destructure `s`, split its mode and three Boolean flags, split `e`, then
-simplify `Safe`, `step`, `initial`, and `activeState` in the assumption and goal.
-The theorem covers 4 modes × 8 flag combinations × 6 events = **192 modeled
-state/event combinations**, conditional on the input invariant.
+**Hint.** Use `rcases` to unpack the state, then `cases` on its mode, three
+flags and the event. Simplify the hypothesis and the goal together using
+`simp [Safe, step, initial, activeState] at h ⊢`. The symbol `⊢` means the goal.
 
 <details>
-<summary>Scheduled walkthrough / show the checkpoint</summary>
+<summary>Show the solution and explain the case count</summary>
 
-[Complete paste-ready file](checkpoints/01_LifecycleResources.lean).
-Finite case splits enumerate the model; simplification closes the cases.
-This is a resource invariant for the model, not a proof of physical shutdown.
+[Complete Task 01](checkpoints/01_LifecycleResources.lean)
+
+Four modes and three Boolean flags give 32 states. The three non-active modes
+require all flags to be false. Active mode requires both sensor and log, and
+allows either actuator value. Only five states satisfy the premise. Of the 192
+state/event pairs, 30 start in a safe state. In the other cases the hypothesis
+contradicts the flag values, which closes the implication.
 
 </details>
 
-## Task 02 — Behavior Tree to FSM
+## Task 02 · Compare two control policies
 
-**[Open starter](starters/02_BehaviorTreeRefinement.lean)**
+[Open Task 02](starters/02_BehaviorTreeRefinement.lean)
 
-Reference priority: **cancel → goal reached → path available → request plan**.
-For `cancelRequested = true`, `goalReached = false`, `pathAvailable = true`,
-the reference stops but the buggy FSM drives. Compare `buggyFsmDecision` with
-the already corrected `fsmDecision`. Your task is to prove the corrected policy
-matches the reference for every observation.
+The Behavior Tree (BT) handles cancellation first, then a reached goal, then an
+available path. If none applies, it requests a plan. The buggy finite state
+machine (FSM) gives the path priority. Try `cancelRequested = true`,
+`goalReached = false` and `pathAvailable = true`. The BT stops and the buggy
+FSM drives.
 
-The slide names `fsmStep` and `btStep` are aliases for the same repository
-functions. Hint: split the three Boolean observations, then use `rfl`.
-There are **eight** observations, not arbitrary asynchronous BT executions.
+Compare the repaired `fsmDecision` with `btDecision`. The exercise calls them
+`fsmStep` and `btStep`. Prove that their decisions agree for every observation.
+
+**Hint.** Use `rcases` to unpack `obs` into three Boolean variables. Split each
+one with `cases`. Use `<;>` to apply the next tactic to every resulting goal.
+Inspect the eight goals before finishing them with `rfl`.
 
 <details>
-<summary>Scheduled walkthrough / show the checkpoint</summary>
+<summary>Show the solution and a shorter proof</summary>
 
-[Complete paste-ready file](checkpoints/02_BehaviorTreeRefinement.lean).
-The proof establishes equality of simplified observable decisions.
+[Complete Task 02](checkpoints/02_BehaviorTreeRefinement.lean)
+
+Three Boolean inputs give eight observations. The case split makes them
+explicit. Here `rfl` alone also works because Lean can unfold both definitions
+to the same expression. The theorem covers one decision per observation.
+Concurrent execution and controller timing are outside the model.
 
 </details>
 
-## Task 03 — temporal traces
+## Task 03 · Detect a stale update
 
-**[Open starter](starters/03_TemporalTrace.lean)**
+[Open Task 03](starters/03_TemporalTrace.lean)
 
-Both order messages `(7, 0)` are individually well-formed. The second update
-is stale. Prove the exact monitor result:
+The trace sends order 7 with update 0 twice. Each message has the right shape.
+The first establishes the current update, and the second fails the monitor's
+strict increase rule. Prove that `runDetailed` returns exactly
+`.error .orderUpdateNotIncreasing`.
+
+**Hint.** For a concrete proposition that Lean can decide by computation, try
+the tactic `decide`.
+
+<details>
+<summary>Show the solution</summary>
+
+[Complete Task 03](checkpoints/03_TemporalTrace.lean)
+
+This proves the diagnostic for this particular trace under a simplified policy
+inspired by VDA 5050. Full protocol conformance would require a wider model.
+
+</details>
+
+## Task 04 · Compare a point estimate with an interval
+
+[Open Task 04](starters/04_Uncertainty.lean)
+
+The path covers the closed interval `[0, 8]`. An obstacle estimate of `10`
+lies outside it. The possible obstacle positions `[6, 10]` overlap the path
+from 6 through 8. Predict what each planner will do before checking.
+
+**Hint.** The symbol `∧` joins two claims. Lean can decide the conjunction by
+computing both concrete decisions.
+
+<details>
+<summary>Show the solution</summary>
+
+[Complete Task 04](checkpoints/04_Uncertainty.lean)
+
+The point-based planner returns `.accept`. The interval-based planner returns
+`.fallback`. The example leaves open whether the supplied interval contains
+the real obstacle.
+
+</details>
+
+## Task 05 · Repair a rejected proposal
+
+[Open Task 05](starters/05_AgentRepair.lean)
+
+1. Read the error at the final `rfl`. Lean expects a reflexive relation such
+   as equality. The goal here is a property of a particular state.
+2. Propose a repair yourself or give the complete starter and the exact
+   diagnostic to an assistant. Keep the claim fixed.
+3. Replace only the failed proof and check **All Messages** again.
+
+An optional prompt for an assistant follows.
 
 ```text
-.error .orderUpdateNotIncreasing
-```
-
-Hint: this is a concrete decidable computation; try `decide`.
-This teaching profile does not certify full VDA 5050 conformance.
-
-<details>
-<summary>Scheduled walkthrough / show the checkpoint</summary>
-
-[Complete paste-ready file](checkpoints/03_TemporalTrace.lean).
-
-</details>
-
-## Task 04 — uncertainty contract
-
-**[Open starter](starters/04_Uncertainty.lean)**
-
-```text
-path                 [0----------------8]
-obstacle uncertainty             [6---------10]
-point estimate                              10
-intersection                     [6----8]
-```
-
-The point estimate at 10 lies outside the path `[0, 8]`, so the weak planner
-accepts. The uncertainty interval `[6, 10]` overlaps the path, so the set-aware
-planner falls back. Prove both decisions together. Hint: try `decide`.
-
-This task checks that concrete example. A separate argument must justify that
-the real obstacle lies in the supplied uncertainty interval. The task itself proves only the displayed concrete decisions.
-
-<details>
-<summary>Scheduled walkthrough / show the checkpoint</summary>
-
-[Complete paste-ready file](checkpoints/04_Uncertainty.lean).
-
-</details>
-
-## Task 05 — proposal, rejection, repair
-
-**[Open starter](starters/05_AgentRepair.lean)**
-
-1. Paste the file with its deliberately wrong `rfl` proof.
-2. Read the real diagnostic: Lean rejects `rfl` because `Safe ...` is not a
-   reflexive binary-relation goal. The precise wording can vary by version.
-3. Give that diagnostic and the entire snippet to any assistant, or propose
-   the repair yourself. Change only the final proof.
-4. Check the repaired file again. The slide's repair is `decide`.
-
-No live model call is required. This deterministic sequence demonstrates the
-same boundary when a human proposes the repair.
-
-Suggested assistant prompt:
-
-```text
-Repair only the final Lean proof in this self-contained workshop snippet.
-Keep all definitions and the theorem statement unchanged. Use the exact Lean
-diagnostic below. Do not use sorry, admit, new axioms, native_decide, or other
-proof bypasses. Return the candidate; only Lean can establish acceptance.
+Repair only the final proof after := by. Keep all definitions and the
+theorem statement unchanged. Use the Lean diagnostic I provide. Do not add
+assumptions, proof holes or unchecked computations. Explain the repair.
 ```
 
 <details>
-<summary>Scheduled walkthrough / show the checkpoint</summary>
+<summary>Show the repair</summary>
 
-[Complete paste-ready file](checkpoints/05_AgentRepair.lean).
+[Complete Task 05](checkpoints/05_AgentRepair.lean)
+
+Replace the final `rfl` with `decide`. Lean can compute safety for this specific
+deactivation. Compare the result with Task 01, which covers every safe input
+state and every event.
 
 </details>
 
-## Wrap-up
+## What did we establish?
 
-We proved explicit claims about explicit models. Engineers still have to
-justify the model, its assumptions, and the requirement. A formally checked
-answer to the wrong question is still the wrong engineering result.
+Which claims covered all modeled inputs? Which checked a single example? Pick
+one omitted detail, such as a sensor failure or delayed cancellation, and ask
+what would have to change in the model to reason about it.
 
-## Presenter and local fallback
-
-[Facilitator guide](../../docs/facilitator-guide.md) ·
-[rehearsal](../../docs/facilitator-rehearsal.md) ·
-[offline instructions](../../docs/offline-mode.md).
-
-```bash
-./workshop browser check
-./workshop browser show 01
-./workshop browser show 01 --completed
-```
-
-Maintainers regenerate these files with
-`python3 scripts/browser_workshop.py generate`. The checker compares the exports
-with the unchanged shared models and compiles both the completed proofs and the
-expected failing starters. Generated files are committed so browser participants
-need no generator or checkout.
+[Workshop overview](../../README.md) · [Local exercises](../../playground/README.md)
+· [Facilitator guide](../../docs/facilitator-guide.md)

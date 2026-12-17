@@ -1,67 +1,46 @@
-# Facilitator guide — the 45-minute event
+# Teaching the workshop
 
-**Authority:** [supplied presentation](../presentation/workshop-slides.pdf) and
-[agenda / talk cues](../presentation/workshop-agenda.pdf). Start the timer after
-the Lean introduction. The [browser task guide](../course/browser/README.md)
-is the participant handout. No installation or model setup belongs in this slot.
+Use the [slides](../presentation/workshop-slides.pdf) alongside the
+[one-page agenda](../presentation/workshop-agenda.pdf) or
+[full speaker notes](../presentation/speaker_notes.pdf). Share the
+[task guide](../course/browser/README.md) with participants. Before the
+session, run through the [rehearsal checklist](facilitator-rehearsal.md).
 
-| Stop at | Task | Maximum explanation |
-|---:|---|---|
-| 4:00 | 00 — browser checker and trust boundary | 45 seconds |
-| 12:00 | 01 — lifecycle resources | 60 seconds before work; 45 seconds for solution |
-| 23:00 | 02 — BT → FSM refinement | 75 seconds before work; 60 seconds for solution |
-| 29:00 | 03 — temporal trace conformance | 45 seconds total |
-| 35:00 | 04 — uncertainty contract | 45 seconds total |
-| 42:00 | 05 — proposal, rejection, repair | 60 seconds total |
-| 45:00 | Wrap-up | 3 minutes |
+## Introduce Lean 4
 
-## Before opening the room
+Allow about 15 minutes for slides 1–9. On slide 2, ask what the robot should
+do when a cancellation arrives while a route is available. On slide 3, switch
+to deactivation. What would a test of the mode alone miss if the actuator
+stayed enabled? Read the preservation theorem aloud, including the assumption
+that the initial state is safe.
 
-Print the [current speaker notes](../presentation/speaker_notes.pdf), then follow
-the [rehearsal checklist](facilitator-rehearsal.md). Open the supplied
-slides, agenda, browser task guide, and [Lean Web](https://live.lean-lang.org/)
-in advance. Keep a local clone and the installed pinned Lean toolchain ready
-for an internet outage. `./workshop browser check` is the minimal event gate.
+Explain what a theorem statement asks for, how tactics construct a proof and
+what Lean checks. A human or an assistant can suggest a proof. Everyone checks
+the same claim. Leave editor setup for slide 10.
 
-The event PDF includes a repaired QR code on its setup slide. The supplied original remains in Git history. A [standalone QR](../presentation/assets/lean-web-qr.svg)
-is also available; see [presentation provenance](../presentation/README.md).
+## Work through the tasks
 
-## Delivery cues
+Open [Lean Web](https://live.lean-lang.org/) and demonstrate how to copy a
+whole starter from GitHub using **Raw**. Keep **All Messages** visible. Ask
+participants to predict the result before you show the corresponding solution.
 
-- **00:** human and model are proposers; only the checker accepts the proof.
-- **01:** the mode changes, but open sensor/log handles violate the invariant.
-  The repaired step covers 192 modeled combinations, assuming a safe input.
-- **02:** cancellation has priority over path availability. The corrected FSM
-  agrees with the BT on all eight observations.
-- **03:** two individually well-formed `(7, 0)` orders form a stale-update trace.
-  Show `.error .orderUpdateNotIncreasing`; this is a teaching profile.
-- **04:** show the number line first: path `[0, 8]`, estimate `10`, interval
-  `[6, 10]`. The concrete decisions differ. Coverage of the real obstacle is
-  an external assumption.
-- **05:** paste the deliberately wrong `rfl` starter, show its actual diagnostic,
-  replace the final proof with `decide`, and show acceptance. A live assistant
-  is optional; use the deterministic sequence if it is slow or unavailable.
+| Slides | Question to ask | What to look for |
+| --- | --- | --- |
+| 10–11 | What happens when we change the right side to `n + 1`? | Lean rejects `rfl`. Restore the original statement. |
+| 12 | Which resources stay open after the faulty deactivation? | The corrected transition preserves `Safe` given a safe input. |
+| 13 | What if cancellation and a path arrive together? | The buggy controller drives. The repaired policy agrees with the tree on all eight observations. |
+| 14 | Can two well-formed messages make a bad trace? | The second update for order 7 repeats update 0. |
+| 15 | Where do the two intervals overlap? | Positions 6 through 8 explain the fallback. |
+| 16 | Does an error mean the claim is false? | For this goal, replacing `rfl` with `decide` proves the same claim. |
 
-Open a [completed checkpoint](../course/browser/checkpoints/) only at the
-scheduled walkthrough. Each is self-contained, so no branch switch or earlier
-participant proof is required. Do not label a file accepted until the checker
-has finished without errors or warnings.
+Let the group set the pace. Save unfinished proofs before changing files.
+If time is short, project the [completed examples](../course/browser/checkpoints/)
+for Tasks 03 and 04. If an assistant is unavailable, have someone suggest the
+repair for Task 05. For a network outage, use the [offline demonstration](offline-mode.md).
 
-## Recovery and hard stops
+## Close with the limits of the proofs
 
-If two minutes behind, stop explaining implementation details. Show the result,
-state its scope, and move on. Cut tactic explanations first; then make Tasks 03
-and 04 presenter demos; then state Task 02's eight-case result without waiting
-for everyone. Save participant text before replacing it with the next task.
-
-If the browser fails, project the locally checked bundle with
-`./workshop browser check`; for a particular edited file, use
-`./workshop browser check playground/current/Current.lean`.
-Do not begin dependency/model downloads during the event.
-
-## Close at minute 45
-
-We verified properties of explicit models under explicit assumptions. Engineers
-still own model fidelity and the choice of requirement. AI proposes; Lean
-checks. A formally checked answer to the wrong question is still the wrong
-engineering result. Take new discussion topics after the practical sequence.
+On slides 17–18, ask the group to distinguish universal claims from concrete
+examples. What would it take to show that a real sensor's uncertainty interval
+contains the obstacle? The formal proof checks the planner's decisions for
+the supplied inputs. Collecting evidence for the inputs is a separate task.

@@ -1,0 +1,467 @@
+% Build with XeLaTeX from the repository root. See presentation/README.md.
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{fontspec,fancyvrb,booktabs,array,qrcode,tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\setsansfont{Latin Modern Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.87]
+\definecolor{accent}{HTML}{B93C3B}
+\definecolor{ink}{HTML}{20292B}
+\definecolor{wash}{HTML}{F3F5F5}
+\definecolor{rose}{HTML}{FCF0EF}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{frametitle}{%
+  \vspace{2mm}\insertframetitle\par\vspace{-1.8mm}%
+  {\color{accent}\rule{27mm}{1.2pt}}\par}
+\setbeamertemplate{footline}{%
+  \hfill{\color{ink!65}\scriptsize\insertframenumber\hspace{5mm}}\vspace{2.3mm}}
+\setbeamersize{text margin left=10mm,text margin right=10mm}
+\newcommand{\topic}[1]{{\color{accent}\bfseries #1}\par\smallskip}
+\newcommand{\takeaway}[1]{\par\bigskip{\large\bfseries #1\par}}
+\newcommand{\filelink}[2]{\href{https://github.com/ljaniec/verified-agentic-lean4-workshop/blob/main/course/browser/starters/#1.lean}{\textcolor{accent}{\underline{#2}}}}
+\newcommand{\repo}{https://github.com/ljaniec/verified-agentic-lean4-workshop}
+\newcommand{\web}{https://live.lean-lang.org/}
+
+\DefineVerbatimEnvironment{Lean}{Verbatim}{fontsize=\small,frame=leftline,framesep=3mm,rulecolor=\color{accent}}
+\tikzset{stage/.style={draw=ink!55,fill=wash,rounded corners=3pt,align=center,
+    inner sep=5pt,minimum width=4cm},
+  focus/.style={stage,draw=accent,fill=rose},
+  flow/.style={-{Stealth[length=2.2mm]},thick,ink}}
+\hypersetup{pdftitle={From Hallucination to Proof: Trustworthy AI Agents with Lean 4},
+  pdfauthor={Łukasz Janiec},pdfsubject={Software verification for AI-assisted development}}
+\begin{document}
+
+% 1
+{\setbeamercolor{background canvas}{bg=accent}
+\begin{frame}[plain]
+\color{white}
+{\LARGE\bfseries From Hallucination to Proof\par}
+\smallskip
+{\Large\bfseries Trustworthy AI Agents with Lean 4\par}
+\bigskip
+{\large Software verification for AI-assisted development\par}
+\vspace{17mm}
+
+Workshop materials by \textbf{Łukasz Janiec}\par
+\smallskip
+Originally presented by \textbf{Mariusz Pawlus}
+\end{frame}}
+
+% 2
+\begin{frame}{Why this matters now}
+\begin{columns}[onlytextwidth,c]
+\begin{column}{.57\textwidth}
+An AI assistant refactors a robot controller. The new code checks for a path before it checks for cancellation.
+
+\bigskip
+The operator cancels while a route is available. The robot decides to drive.
+
+\bigskip
+\topic{Which condition should win?}
+Both branches can look reasonable when we read them in isolation.
+\end{column}
+\begin{column}{.38\textwidth}
+\centering
+\begin{tikzpicture}[node distance=6mm]
+\node[focus] (agent) {\textbf{AI assistant}\\ proposes a change};
+\node[stage,below=of agent] (code) {\textbf{Controller}\\ updates its state};
+\node[focus,below=of code] (robot) {\textbf{Robot}\\ acts on the command};
+\draw[flow] (agent) -- (code);
+\draw[flow] (code) -- (robot);
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\takeaway{What evidence would convince you to accept the change?}
+\end{frame}
+
+% 3
+\begin{frame}[fragile]{Testing and verification answer different questions}
+\begin{columns}[onlytextwidth,t]
+\begin{column}{.45\textwidth}
+\topic{A test for one transition}
+Does this particular deactivation leave the system safe?
+\begin{Lean}
+assert safe(
+    step(active, DEACTIVATE)
+)
+\end{Lean}
+A failing test gives a concrete counterexample. A passing test tells us about the inputs we ran.
+\end{column}
+\begin{column}{.51\textwidth}
+\topic{The Lean statement in Task 01}
+Does every modeled event preserve safety whenever the input state is safe?
+\begin{Lean}
+theorem step_preserves_safe
+    (s : State) (e : Event)
+    (h : Safe s) :
+    Safe (step s e) := by
+\end{Lean}
+The proof must cover every \texttt{s} and \texttt{e} satisfying the hypothesis \texttt{h}.
+\end{column}
+\end{columns}
+\end{frame}
+
+% 4
+\begin{frame}[fragile]{Lean 4 in one slide}
+\begin{columns}[onlytextwidth,c]
+\begin{column}{.57\textwidth}
+Lean is a programming language and an interactive theorem prover.
+
+\medskip
+A proposition is a type. A proof is a term of that type. Tactics help construct the term.
+\begin{Lean}
+example (n : Nat) : n + 0 = n := by
+  rfl
+\end{Lean}
+Here \texttt{n} is any natural number. Lean reduces \texttt{n + 0} to \texttt{n}, so both sides are equal by reflexivity.
+\end{column}
+\begin{column}{.38\textwidth}
+\centering
+\begin{tikzpicture}[node distance=5mm]
+\node[focus] (goal) {\textbf{Goal}\\ \texttt{n + 0 = n}};
+\node[stage,below=of goal] (tactic) {Tactic \texttt{rfl}};
+\node[stage,below=of tactic] (term) {Proof term};
+\node[focus,below=of term] (kernel) {\textbf{Lean kernel}\\ checks the term};
+\draw[flow] (goal) -- (tactic);
+\draw[flow] (tactic) -- (term);
+\draw[flow] (term) -- (kernel);
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\end{frame}
+
+% 5
+\begin{frame}{The three layers of correctness}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}p{.23\textwidth}p{.72\textwidth}@{}}
+\toprule
+\textbf{Real system} & A robot has sensors, actuators and a controller that can fail or lose messages.\\
+\textbf{Formal model} & We represent the controller with four modes, three Boolean flags and six events.\\
+\textbf{Formal claim} & If the state is safe before an event, it remains safe after the transition.\\
+\bottomrule
+\end{tabular}
+
+\bigskip
+Lean checks the proof of the claim under the model's assumptions.
+Engineers must justify the choice of model and requirement.
+
+\takeaway{What if the actuator ignores the command to switch off?}
+\end{frame}
+
+% 6
+\begin{frame}{Lifecycle resources during deactivation}
+\begin{columns}[onlytextwidth,c]
+\begin{column}{.43\textwidth}
+\centering
+\begin{tikzpicture}[node distance=12mm]
+\node[stage] (a) {\textbf{Active}\\sensor and log open\\actuator enabled};
+\node[focus,below=of a] (b) {\textbf{Inactive}\\sensor and log still open\\actuator still enabled};
+\draw[flow,accent] (a) -- node[right]{\small faulty deactivation} (b);
+\end{tikzpicture}
+\end{column}
+\begin{column}{.54\textwidth}
+\topic{What does \texttt{Safe} require?}
+An open sensor or log, or an enabled actuator, requires active mode.
+
+\medskip
+An active controller must have both its sensor and log open. The actuator may be on or off.
+
+\bigskip
+\topic{The repair}
+Deactivation sets all three flags to false. Task 01 asks you to prove that every transition preserves the invariant from a safe state.
+\end{column}
+\end{columns}
+\end{frame}
+
+% 7
+\begin{frame}{A refactor can change which action wins}
+\begin{columns}[onlytextwidth,t]
+\begin{column}{.46\textwidth}
+\topic{Reference Behavior Tree}
+Take the first matching branch.
+\begin{enumerate}
+\setlength\itemsep{5pt}
+\item Cancel if requested.
+\item Report success at the goal.
+\item Drive if a path is available.
+\item Otherwise, request a plan.
+\end{enumerate}
+\end{column}
+\begin{column}{.51\textwidth}
+\topic{Faulty finite state machine}
+A path is available, the goal is still ahead and cancellation arrives.
+\medskip
+
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Policy} & \textbf{Decision}\\
+\midrule
+Behavior Tree & Stop and cancel\\
+Faulty controller & \textcolor{accent}{Drive}\\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\takeaway{The repaired controller must agree with the tree on every observation.}
+\end{frame}
+
+% 8
+\begin{frame}{How to check an AI suggestion}
+\centering
+\begin{tikzpicture}[node distance=9mm and 12mm]
+\node[stage,minimum width=3.1cm] (agent) {\textbf{Human or AI}\\ proposes a proof};
+\node[focus,right=of agent,minimum width=3.5cm] (lean) {\textbf{Lean}\\ checks the file};
+\node[stage,right=of lean,minimum width=3.3cm] (yes) {\textbf{Accepted}\\ for this statement};
+\node[focus,below=of lean,minimum width=3.5cm] (no) {\textbf{Diagnostic}\\ read the error};
+\draw[flow] (agent) -- (lean);
+\draw[flow] (lean) -- (yes);
+\draw[flow,accent] (lean) -- (no);
+\draw[flow,accent] (no) -| node[pos=.25,below]{\small revise the proof} (agent);
+\end{tikzpicture}
+
+\bigskip
+\begin{minipage}{.94\linewidth}
+Keep the model and claim fixed. In Lean Web, wait for the checker to finish
+and read \textbf{All Messages} for the whole file.
+
+\medskip
+If the proof fails, give the diagnostic and the original statement to the person
+or assistant making the repair.
+\end{minipage}
+\end{frame}
+
+% 9
+\begin{frame}{Where the evidence ends}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{.375\textwidth}>{\raggedright\arraybackslash}p{.355\textwidth}@{}}
+\toprule
+\textbf{Example} & \textbf{What the proof covers} & \textbf{What remains open}\\
+\midrule
+Lifecycle & The repaired step preserves safety from every safe state. &
+Does the hardware actually release each resource?\\
+Control policy & The two policies agree for all eight observations. &
+What changes when actions run concurrently?\\
+Order trace & The monitor flags a repeated update as stale. &
+Which other VDA 5050 rules would a full monitor need?\\
+Planning & Only the interval planner falls back in this example. &
+Does the interval contain the real obstacle?\\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+% 10
+\begin{frame}{Open Lean Web and start Task 00}
+\begin{columns}[onlytextwidth,c]
+\begin{column}{.36\textwidth}
+\centering
+\qrcode[height=29mm,level=M]{https://live.lean-lang.org/}\par
+\bigskip
+\href{\web}{\color{accent}\bfseries\large live.lean-lang.org}
+\end{column}
+\begin{column}{.60\textwidth}
+\begin{enumerate}
+\setlength\itemsep{7pt}
+\item Open the editor in your browser.
+\item Open \filelink{00_VerificationGate}{Task 00} on GitHub. Select \textbf{Raw} and copy the entire file.
+\item Replace everything in the editor. Wait for Lean to finish.
+\item Open \textbf{All Messages}. Check that the file has no errors or warnings.
+\end{enumerate}
+\end{column}
+\end{columns}
+\takeaway{Save your work before pasting the next task.}
+\end{frame}
+
+% 11
+\begin{frame}[fragile]{Task 00 \enspace Check a proof}
+\begin{columns}[onlytextwidth,c]
+\begin{column}{.45\textwidth}
+\centering
+\begin{tikzpicture}[node distance=14mm]
+\node[focus,minimum width=3.6cm] (p) {\textbf{You or an assistant}\\ propose a proof};
+\node[stage,below=of p,minimum width=3.6cm] (l) {\textbf{Lean 4}\\ checks the proof};
+\draw[flow] (p) -- node[right]{\small candidate} (l);
+\draw[flow,accent] (l.west) to[out=180,in=180,looseness=1.2]
+  node[midway,left,align=right,font=\scriptsize]{error\\message} (p.west);
+\end{tikzpicture}
+\end{column}
+\begin{column}{.53\textwidth}
+\topic{The starter already passes}
+\begin{Lean}
+example (n : Nat) : n + 0 = n := by
+  rfl
+\end{Lean}
+Change the right side to \texttt{n + 1}. What happens when \texttt{n} is zero?
+
+\medskip
+Restore the original claim. Check that the error disappears.
+\end{column}
+\end{columns}
+\bigskip
+
+For Tasks 01--05, edit only the final proof after \texttt{:= by}.
+Leave the definitions and claim intact. Avoid proof holes such as \texttt{sorry} or \texttt{admit} and never add assumptions to close the goal.
+\end{frame}
+
+% 12
+\begin{frame}[fragile]{Task 01 \enspace Preserve the resource invariant}
+\topic{Two ways to deactivate the robot in Python}
+\begin{Lean}
+buggy = State(Mode.INACTIVE, state.sensor_open, state.log_open,
+              state.actuator_enabled)
+fixed = State(Mode.INACTIVE, False, False, False)
+\end{Lean}
+\filelink{01_LifecycleResources}{Task 01} supplies the repaired Lean transition.
+Prove it preserves \texttt{Safe} whenever the input satisfies \texttt{Safe}.
+\begin{Lean}
+rcases s with ⟨m, sensor, log, act⟩
+cases m <;> cases sensor <;> cases log <;> cases act <;> cases e <;>
+  simp [Safe, step, initial, activeState] at h ⊢
+\end{Lean}
+There are $4\times 8\times 6=192$ possible state and event pairs.
+Only five states satisfy the premise, giving $5\times 6=30$ pairs with a safe input.
+\end{frame}
+
+% 13
+\begin{frame}[fragile]{Task 02 \enspace Compare the two control policies}
+\filelink{02_BehaviorTreeRefinement}{Task 02} supplies the corrected finite state machine.
+Does it agree with the Behavior Tree for every observation, even when a path is available and the operator cancels?
+\begin{Lean}
+theorem fsm_matches_bt_refinement (obs : Observation) :
+    fsmStep obs = btStep obs := by
+  rcases obs with ⟨cancel, goal, path⟩
+  cases cancel <;> cases goal <;> cases path <;> rfl
+\end{Lean}
+\topic{Why split the cases?}
+Use \texttt{rcases} to unpack the three Booleans. Splitting them gives eight distinct
+goals. Here \texttt{rfl} alone also works because both policies unfold to the same logic.
+\end{frame}
+
+% 14
+\begin{frame}[fragile]{Task 03 \enspace Detect a stale update}
+\filelink{03_TemporalTrace}{Task 03} sends the same order update twice. Both messages have the fields the monitor expects.
+
+\medskip
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}llp{.56\linewidth}@{}}
+\toprule
+\textbf{Order} & \textbf{Update} & \textbf{Monitor decision}\\
+\midrule
+7 & 0 & Start tracking order 7 at update 0.\\
+7 & 0 & Reject the repeat. The update must increase.\\
+\bottomrule
+\end{tabular}
+\begin{Lean}
+theorem stale_update_diagnostic :
+    runDetailed initial staleUpdateTrace =
+      .error .orderUpdateNotIncreasing := by
+  decide
+\end{Lean}
+This proves the exact diagnostic for one trace under our teaching policy.
+\end{frame}
+
+% 15
+\begin{frame}[fragile]{Task 04 \enspace Compare a point and an interval}
+\begin{columns}[onlytextwidth,c]
+\begin{column}{.50\textwidth}
+\centering
+\begin{tikzpicture}[x=4.4mm,y=5mm]
+\draw[flow] (-.4,0) -- (11,0);
+\foreach \x in {0,2,4,6,8,10} {\draw (\x,.13) -- (\x,-.13) node[below]{\small \x};}
+\draw[accent,line width=4pt] (0,1) node[left=1mm,font=\small]{path} -- (8,1);
+\draw[ink,line width=4pt] (6,2.1) -- (10,2.1);
+\node[left,font=\small] at (6,2.1) {uncertainty};
+\draw[dashed,accent] (10,0) -- (10,3.2);
+\fill[accent] (10,3.2) circle (2pt) node[left=2mm,font=\small]{estimate};
+\end{tikzpicture}
+\end{column}
+\begin{column}{.47\textwidth}
+\filelink{04_Uncertainty}{Task 04} compares two decisions.
+The estimate 10 lies outside the path $[0,8]$. The interval $[6,10]$ overlaps
+the path from 6 to 8. What will each planner do?
+\end{column}
+\end{columns}
+\begin{Lean}
+theorem point_estimate_can_miss_uncertainty :
+    decideFromPointEstimate overlappingPath misleadingPointEstimate = .accept ∧
+      decidePlan overlappingPath overlappingObstacle = .fallback := by
+  decide
+\end{Lean}
+We still need evidence that the interval contains the real obstacle.
+\end{frame}
+
+% 16
+\begin{frame}[fragile]{Task 05 \enspace Repair a rejected proposal}
+\topic{First, try the proposal}
+\filelink{05_AgentRepair}{Task 05} uses \texttt{rfl}. Read the error. The goal asks whether one state is safe.
+Reflexivity would need a relation such as equality.
+
+\bigskip
+\topic{Keep the statement and change the proof}
+\begin{Lean}
+theorem deactivation_from_active_is_safe :
+    Safe (step activeState .deactivate) := by
+  decide
+\end{Lean}
+Lean can compute the decision for this state. Check the entire file again.
+\takeaway{How does this result differ from the theorem in Task 01?}
+\end{frame}
+
+% 17
+\begin{frame}{What did we establish?}
+\begin{columns}[onlytextwidth,t]
+\begin{column}{.48\textwidth}
+\topic{For every modeled input}
+Task 01 proves that every event preserves the invariant from a safe state.
+
+\medskip
+Task 02 proves agreement on all eight observations.
+\end{column}
+\begin{column}{.48\textwidth}
+\topic{For specific inputs}
+Task 03 checks one repeated update. Task 04 compares two decisions for a given path and obstacle.
+
+\medskip
+Task 05 checks one deactivation.
+\end{column}
+\end{columns}
+\bigskip
+
+A reviewer must still check that the model captures the system, the claim
+addresses the risk and the implementation follows the model.
+\takeaway{Which assumption would you check first on a real robot?}
+\end{frame}
+
+% 18
+{\setbeamercolor{background canvas}{bg=accent}
+\begin{frame}[plain]
+\color{white}
+{\LARGE\bfseries Questions and discussion\par}
+\bigskip
+\begin{columns}[onlytextwidth,c]
+\begin{column}{.68\textwidth}
+\color{white}
+{\large\bfseries Workshop materials\par}
+\smallskip
+\href{\repo}{github.com/ljaniec/verified-agentic-lean4-workshop}
+
+\bigskip
+{\large\bfseries Community links\par}
+\smallskip
+\href{https://machinekind.ai/links/}{machinekind.ai/links/}
+
+\bigskip
+Materials by Łukasz Janiec\par
+Originally presented by Mariusz Pawlus
+\end{column}
+\begin{column}{.28\textwidth}
+\centering
+\setlength\fboxsep{4mm}
+\colorbox{white}{\color{black}\qrcode[height=28mm,level=M]{https://github.com/ljaniec/verified-agentic-lean4-workshop}}
+\end{column}
+\end{columns}
+\end{frame}}
+\end{document}

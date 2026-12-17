@@ -2,6 +2,12 @@
 
 **Trustworthy AI Agents with Lean 4**
 
+**[Latest release](https://github.com/ljaniec/verified-agentic-lean4-workshop/releases/latest)** ·
+[Workshop ZIP (v0.2.0)](https://github.com/ljaniec/verified-agentic-lean4-workshop/releases/download/v0.2.0/verified-agentic-lean4-workshop-v0.2.0.zip) ·
+[Slides (PDF)](https://github.com/ljaniec/verified-agentic-lean4-workshop/releases/latest/download/workshop-slides.pdf) ·
+[Agenda (PDF)](https://github.com/ljaniec/verified-agentic-lean4-workshop/releases/latest/download/workshop-agenda.pdf) ·
+[Speaker notes (PDF)](https://github.com/ljaniec/verified-agentic-lean4-workshop/releases/latest/download/speaker_notes.pdf)
+
 A robot switches to *inactive*, but its actuator stays enabled. A test that checks
 only the mode passes. What would it take to show that **every** transition from
 a safe state keeps the resources safe?

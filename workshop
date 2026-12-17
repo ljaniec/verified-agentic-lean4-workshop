@@ -7,14 +7,17 @@ Usage: ./workshop <command> [options]
 
   browser list                 List the six current browser tasks.
   browser show 01              Print a complete starter for Lean Web.
-  browser show 01 --completed  Print the scheduled slide checkpoint.
-  browser check [FILE.lean]    Check the bundle or a copied local candidate.
+  browser show 01 --completed  Print the completed checkpoint.
+  browser check                Check all starters and completed checkpoints.
+  browser check --task 01 FILE.lean
+                               Compare with starter 01 and check the proof.
+  browser check FILE.lean      Compile a file without comparing it to a task.
   check [--lean-only]          Run local repository acceptance checks.
-  task check                  Compatibility alias for the slide's local gate.
+  task check                   Alias for browser check.
   help                        Show this message.
 
-Event: open https://live.lean-lang.org/ and follow course/browser/README.md.
-Print presentation/speaker_notes.pdf. No installation during the workshop.
+Open https://live.lean-lang.org/ and follow course/browser/README.md.
+No installation is needed for the browser exercises.
 USAGE
 }
 command_name="${1:-help}"
